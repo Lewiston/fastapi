@@ -1,0 +1,66 @@
+from fastapi import FastAPI, Header
+from typing import Optional
+from pydantic import BaseModel
+
+app = FastAPI()
+
+# Creating a class model
+class BookCreateModel(BaseModel):
+    title: str
+    author: str
+
+
+# Root endpoit
+@app.get('/', status_code= 200)
+async def read_root():
+    return { "message": "Hello World"}
+
+
+# Path Parameter
+@app.get("/greet/{name}", status_code= 201)
+async def greet_name(name: str) -> dict :
+    return { "message": f"Hello {name}"}
+
+# Query Parameter
+@app.get("/salute")
+async def salute_name(name: str) -> dict :
+    return { "message": f"Hello {name}"}
+
+
+"""
+
+# Both path and query parameter
+@app.get("/hi/{name}", status_code=201)
+async def hi(name: str, age: int) -> dict:
+    return { "message": f"Hello {name}", "age":age }
+
+"""
+
+# Making an optional query parameter
+@app.get("/hi", status_code= 200)
+async def hi(name: Optional [str] = "User", age:int = 0) -> dict:
+    return { "message": f"Hello {name}", "age": age }
+
+
+# Post Request
+@app.post("/create-book", status_code= 201)
+async def create_book(book_data: BookCreateModel):
+    return {
+        "title": book_data.title,
+        "author": book_data.author
+    }
+
+@app.get('/get-headers', status_code= 200)
+async def get_headers(
+    accept: str = Header(None),
+    content_type: str = Header(None),
+    user_agent: str = Header(None),
+    host: str = Header(None)
+):
+    request_headers = {}
+    request_headers["Accept"] = accept
+    request_headers["Content-Type"] = content_type
+    request_headers["User-Agent"] = user_agent
+    request_headers["Host"] = host
+
+    return request_headers
